@@ -1,85 +1,56 @@
-# Ancient Egyptian ↔ Simplified Chinese Translator <br>
-The first open-source bidirectional Ancient Egyptian Hieroglyphs ↔ Simplified Chinese dictionary and translator.  <br>
-首个开源的古埃及象形文字与简体中文双向词典和翻译工具。
+# Sesh · Middle Egyptian ↔ Simplified Chinese
 
+**English** · [简体中文](README.zh-CN.md) · [Download Sesh](https://github.com/Jeanorochka/AncientEgyptianHieroglyph-ZH/releases/latest)
 
-古埃及文字 // 简体中文词典与象形文字翻译工具，支持：
+Sesh is an offline dictionary and rule-based translator for short phrases. Search for a hieroglyph, compare possible meanings, or see how the words in a Chinese phrase fit together in Middle Egyptian. The interface is available in Simplified Chinese and English. Definitions and grammar notes are in Simplified Chinese.
 
-* Unicode 埃及象形文字
-* 古埃及语转写
-* 中文释义
-* 上下文含义
-* 本地 GUI
+![Sesh showing the Egyptian spelling and grammatical analysis of 我的名字](docs/sesh.png)
 
-这是一个小型本地工具。
+## Install
 
-## Project Status / 项目状态
+Choose the package for your computer from the [latest release](https://github.com/Jeanorochka/AncientEgyptianHieroglyph-ZH/releases/latest). The packages include Qt, fonts and dictionary data. No Python installation or API key is required.
 
-This project is not fully completed yet and is still under active development.
+| Platform | Package | First launch |
+| --- | --- | --- |
+| Windows x64 | ZIP | Extract the entire folder and run `Sesh.exe` inside it. |
+| macOS 13+ · Apple silicon | DMG | Open the image and drag Sesh into Applications. |
+| Linux x86-64 | AppImage | Run `chmod +x Sesh-*-Linux-x86_64.AppImage`, then `./Sesh-*-Linux-x86_64.AppImage`. |
 
-I am currently expanding and improving the dictionary, adding new Ancient Egyptian entries, Chinese meanings, transliterations, contextual meanings, and translation rules.
+Windows builds are unsigned. The macOS app has an ad hoc signature and is not notarized. Your OS may display a warning. Compare the package's SHA-256 digest with `SHA256SUMS` from the same release. Linux builds target Ubuntu 24.04 and compatible systems. If FUSE is unavailable, append `--appimage-extract-and-run` to the launch command.
 
-Contributions, corrections, suggestions, and new dictionary entries are very welcome.
+## Try a phrase
 
-该项目目前尚未完全完成，仍在持续开发中。
+Type **我的名字** (“my name”) into **Translate**. Sesh returns **𓂋𓈖𓀀** and the transliteration **rn=i**. The noun `rn` means “name”. The suffix `=i` marks the first-person singular possessor. Chinese places 我的 before 名字, while the Egyptian suffix follows the noun. The rule accounts for 的 without inserting an extra sign.
 
-我正在继续扩充和改进词典，包括古埃及语词条、中文释义、转写、上下文含义和翻译规则。
+| Try | What to look for |
+| --- | --- |
+| 他的房子 | A different possessive suffix on “house” |
+| 这座房子 | A demonstrative following the noun |
+| 你叫什么名字？ | A question about someone's name |
+| 我在房子里 | A location expressed with a preposition |
+| 𓋴𓈖 | Compare “brothers” (兄弟) and “they” (他们) in the breakdown |
+| 𓂋𓈖𓀀 | Reverse translation into Chinese |
 
-非常欢迎提交贡献、修正、建议以及新的词典条目。
+Use the arrows to switch directions, or choose the source language explicitly. Click a transliteration to copy it. In **Dictionary**, search by Chinese word, hieroglyphs, transliteration, Gardiner number (e.g. `A1`) or Unicode value (`U+13000`). Traditional Chinese input is normalized using local OpenCC data. The interface remembers your language choice.
 
-## Windows 安装
+## Reading the result
 
-最简单的方式是运行安装脚本：
+- **Words and grammar** shows recognized constructions, individual words, notes and alternative readings. Some phrases form a single grammatical unit.
+- **〔…〕** identifies a sign by its catalogue number when only its shape is known. **⟦…⟧** marks unrecognized input.
+- The grammar covers selected possessives, noun pairs, demonstratives, adjectives and short clauses. Other input falls back to dictionary segmentation. The translator accepts up to 4,096 UTF-16 code units per input.
 
-```text
-install.bat
+Sesh is a study aid. Some spellings are approximate, and entries span different periods. A sequence of signs can have several readings. Check the original context and sources before using a result for an inscription or publication.
+
+[Grammar rules and limits](docs/grammar.md) · [Lexical sources](data/sources.md) · [Third-party notices](THIRD_PARTY.md)
+
+## Build and test
+
+Use CMake 3.21+, a C++17 compiler and Qt 6.8+ with Core, Gui, Qml, Quick and Quick Controls 2. Run these commands from the repository root. If CMake cannot find Qt, add `-DCMAKE_PREFIX_PATH=/path/to/your/Qt/kit` to the first command.
+
+```sh
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
+cmake --build build --config Release --parallel
+ctest --test-dir build -C Release --output-on-failure
 ```
 
-双击 `install.bat` 后，安装程序会自动：
-
-* 安装所需的 Python 依赖
-* 将程序编译为独立的 `.exe` 文件
-* 将应用安装到本地程序目录
-* 在桌面创建应用快捷方式
-
-安装完成后，可以直接通过桌面上的快捷方式启动程序，不需要每次打开终端。
-
-> 首次安装需要联网，以便安装 Pillow 和 PyInstaller。
-
-## 从源代码启动
-
-也可以不安装 `.exe`，直接从终端运行 Python 版本。
-
-确保已安装 Python，然后在项目文件夹中执行：
-
-```bash
-python gui.py
-```
-
-<img width="967" height="484" alt="Application interface" src="https://github.com/user-attachments/assets/c203abef-f0e1-404e-858d-5b4986b411b4" />
-
-左边输入，右边自动显示翻译结果。
-
-可选翻译方向：
-
-* Auto
-* Egyptian → 简体中文
-* 简体中文 → Egyptian
-
-## 词典
-
-词典数据保存在：
-
-```text
-dictionary.json
-```
-
-<img width="678" height="746" alt="Dictionary example" src="https://github.com/user-attachments/assets/4d5273d4-338f-46d9-a643-2b7859cc5439" />
-
-中文转古埃及文字时，`dictionary.json` 中需要存在对应的词条。
-
-没有找到对应词条的汉字会显示为：
-
-```text
-[未知:字]
-```
+CTest runs the dictionary and grammar tests and launches the QML window offscreen. The [GitHub Actions workflow](.github/workflows/release.yml) builds and checks the native packages on each platform. For a new version on `main`, publication waits for all three builds.

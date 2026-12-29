@@ -1,0 +1,136 @@
+name: Build, test and release Sesh
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sesh-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  desktop:
+    name: ${{ matrix.target }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: Windows-x64
+            runner: windows-2022
+            host: windows
+            arch: win64_msvc2022_64
+            python: x64
+          - target: macOS-arm64
+            runner: macos-26
+            host: mac
+            arch: clang_64
+            python: arm64
+          - target: Linux-x86_64
+            runner: ubuntu-24.04
+            host: linux
+            arch: linux_gcc_64
+            python: x64
+    env:
+      QT_VERSION: '6.8.3'
+      QT_QPA_PLATFORM: offscreen
+      QT_QUICK_BACKEND: software
+      QML_DISABLE_DISK_CACHE: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13'
+          architecture: ${{ matrix.python }}
+      - name: Install Linux build and runtime dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libgl-dev libegl-dev \
+            libxkbcommon-dev libxkbcommon-x11-0 libfontconfig1-dev libvulkan-dev \
+            libxcb-cursor0 libxcb-icccm4 libxcb-image0 libxcb-keysyms1 libxcb-render-util0 \
+            libxcb-xinerama0 libxcb-xkb1 libxcb-shape0 libxcb-randr0 libxcb-xfixes0 \
+            libwayland-dev libsm6 libice6 libdbus-1-3 desktop-file-utils patchelf
+      - name: Fetch Qt and configure a native release build
+        shell: bash
+        run: |
+          python -m pip install --disable-pip-version-check aqtinstall==3.3.0
+          python -m aqt install-qt ${{ matrix.host }} desktop "$QT_VERSION" ${{ matrix.arch }} --outputdir "$PWD/sdk"
+          roots=("$PWD/sdk/$QT_VERSION"/*/bin/qmake*)
+          qt="$(dirname "$(dirname "${roots[0]}")")"
+          test -d "$qt/qml/QtQuick"
+          options=()
+          case "$RUNNER_OS" in
+            Windows)
+              qt="$(cygpath -m "$qt")"
+              options=(-G 'Visual Studio 17 2022' -A x64)
+              echo "$qt/bin" >> "$GITHUB_PATH"
+              ;;
+            macOS)
+              options=(-G 'Unix Makefiles' -DCMAKE_OSX_ARCHITECTURES=arm64 -DCMAKE_OSX_DEPLOYMENT_TARGET=13.0)
+              ;;
+          esac
+          echo "SDK=$qt" >> "$GITHUB_ENV"
+          cmake -S . -B build "${options[@]}" -DCMAKE_PREFIX_PATH="$qt" -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
+          version="$(sed -n 's/^CMAKE_PROJECT_VERSION:STATIC=//p' build/CMakeCache.txt | tr -d '\r')"
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+      - name: Compile
+        run: cmake --build build --config Release --parallel 3
+      - name: Run tests
+        run: ctest --test-dir build -C Release --timeout 90 --output-on-failure --no-tests=error
+      - name: Collect documentation and notices
+        shell: bash
+        run: |
+          mkdir -p dist notices
+          shopt -s nullglob
+          cp README*.md RELEASE.md THIRD_PARTY*.md assets/*LICENSE*.txt assets/OFL*.txt assets/*.md notices/
+          for license in GPL-3.0-only LGPL-3.0-only; do
+            curl -fsSL --retry 4 "https://raw.githubusercontent.com/qt/qtbase/v$QT_VERSION/LICENSES/$license.txt" -o "notices/$license.txt"
+          done
+      - name: Deploy and test Windows portable ZIP
+        if: runner.os == 'Windows'
+        run: ./packaging/windows.ps1
+      - name: Deploy and test macOS disk image
+        if: runner.os == 'macOS'
+        run: bash packaging/macos.sh
+      - name: Deploy and test Linux AppImage
+        if: runner.os == 'Linux'
+        run: bash packaging/linux.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: package-${{ matrix.target }}
+          path: dist/Sesh-*
+          if-no-files-found: error
+          compression-level: 0
+
+  release:
+    name: Publish all three packages
+    needs: desktop
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: package-*
+          merge-multiple: true
+          path: packages
+      - name: Verify files, add checksums and publish once per version
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: bash packaging/publish.sh

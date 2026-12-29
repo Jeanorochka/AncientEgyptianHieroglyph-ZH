@@ -1,0 +1,6 @@
+/build*/
+/dist/
+/sdk/
+/notices/
+*.user
+.DS_Store
