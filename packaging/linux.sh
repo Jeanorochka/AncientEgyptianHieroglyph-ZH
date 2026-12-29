@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-stage="$PWD/build/Sesh.AppDir"
+stage="$PWD/build/Translator.AppDir"
 prefix="$stage/usr"
 mkdir -p "$prefix"/{bin,lib,plugins,qml}
 cp -R notices "$stage/"
-cp build/Sesh "$prefix/bin/"
-patchelf --set-rpath '$ORIGIN/../lib' "$prefix/bin/Sesh"
+cp build/Translator "$prefix/bin/"
+patchelf --set-rpath '$ORIGIN/../lib' "$prefix/bin/Translator"
 cat > "$prefix/bin/qt.conf" <<'CONFIG'
 [Paths]
 Prefix=..
@@ -31,7 +31,7 @@ test -f "$prefix/plugins/platforms/libqxcb.so"
 
 # ldd traverses dependencies of both shared libraries and plugin entry points.
 # Prefer Qt's own ICU over the runner's. Leave GL and system drivers on the host.
-find "$prefix" -type f \( -name '*.so' -o -name Sesh \) -print0 |
+find "$prefix" -type f \( -name '*.so' -o -name Translator \) -print0 |
   xargs -0 env LD_LIBRARY_PATH="$SDK/lib" ldd > build/links.txt
 awk '/=> \// && ($1 ~ /^lib(Qt6|icu)/ || $1 ~ /^lib(xcb-(cursor|icccm|image|keysyms|render-util|util)|xkbcommon-x11)\./) {print $1, $3}' build/links.txt |
   sort -u | while read -r name file; do
@@ -46,21 +46,22 @@ export LD_LIBRARY_PATH="$prefix/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 export QT_PLUGIN_PATH="$prefix/plugins"
 export QML_IMPORT_PATH="$prefix/qml"
 unset QML2_IMPORT_PATH
-exec "$prefix/bin/Sesh" "$@"
+exec "$prefix/bin/Translator" "$@"
 RUN
 chmod +x "$stage/AppRun"
-cp assets/sesh.png "$stage/sesh.png"
-cat > "$stage/sesh.desktop" <<'DESKTOP'
+cp assets/translator.png "$stage/translator.png"
+cat > "$stage/translator.desktop" <<'DESKTOP'
 [Desktop Entry]
 Type=Application
-Name=Sesh
+Name=Middle Egyptian ↔ Simplified Chinese Translator
+Name[zh_CN]=中古埃及语 ↔ 简体中文翻译器
 Comment=Middle Egyptian and Simplified Chinese dictionary
-Icon=sesh
-Exec=Sesh
+Icon=translator
+Exec=Translator
 Terminal=false
 Categories=Education;Languages;
 DESKTOP
-desktop-file-validate "$stage/sesh.desktop"
+desktop-file-validate "$stage/translator.desktop"
 
 # Pin the AppImage tooling and its separate runtime, even on continuous tags.
 curl -fsSL --retry 4 https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage -o build/appimagetool
@@ -70,7 +71,7 @@ e8c1169c4af66c3184d7ee110713d4be04befe671fa358e2c1591ee840553b03  build/appimage
 617aa77314d57c8b8e4fae9c3f0b35af7b30d5529cb69e98f64f92510ed98a46  build/runtime
 SUMS
 chmod +x build/appimagetool
-image="dist/Sesh-$VERSION-Linux-x86_64.AppImage"
+image="dist/Translator-$VERSION-Linux-x86_64.AppImage"
 ARCH=x86_64 build/appimagetool --appimage-extract-and-run --runtime-file "$PWD/build/runtime" "$stage" "$PWD/$image"
 # No FUSE and no access to the build SDK for this test.
 mv "$SDK" "$SDK.disabled"

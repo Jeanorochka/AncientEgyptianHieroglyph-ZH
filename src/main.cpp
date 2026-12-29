@@ -21,9 +21,9 @@ int main(int argc, char **argv) {
     QGuiApplication app(argc, argv);
     app.setOrganizationName("Jeanorochka");
     app.setOrganizationDomain("jeanorochka.github.io");
-    app.setApplicationName("Sesh");
-    app.setApplicationVersion(SESH_VERSION);
-    app.setWindowIcon(QIcon(":/assets/sesh.png"));
+    app.setApplicationName("Translator");
+    app.setApplicationVersion(TRANSLATOR_VERSION);
+    app.setWindowIcon(QIcon(":/assets/translator.png"));
     QQuickStyle::setStyle("Basic");
 
     // The test must not overwrite any user settings.
@@ -41,7 +41,7 @@ int main(int argc, char **argv) {
         return true;
     };
     if (!registerFont("NotoSansEgyptianHieroglyphs-Regular.ttf", QChar::Script_EgyptianHieroglyphs) ||
-        !registerFont("SeshSC.otf", QChar::Script_Han)) {
+        !registerFont("NotoSansCJKsc-subset.otf", QChar::Script_Han)) {
         qCritical("Unable to load bundled fonts");
         return 2;
     }
@@ -56,7 +56,7 @@ int main(int argc, char **argv) {
         if (!window || engine.translate("我的名字", "auto")["output"] != QString("𓂋𓈖𓀀"))
             return 4;
         QTimer::singleShot(400, &app, [&app, window] {
-            auto out = qEnvironmentVariable("SESH_TEST_SCREENSHOT");
+            auto out = qEnvironmentVariable("TRANSLATOR_TEST_SCREENSHOT");
             if (!out.isEmpty() && !window->grabWindow().save(out))
                 app.exit(5);
             else

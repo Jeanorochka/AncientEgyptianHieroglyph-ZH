@@ -1,6 +1,6 @@
 # Reading a result · 译文说明
 
-Sesh is a reference tool for short Middle Egyptian expressions. It uses linear Unicode spellings. The script often permits different readings of one sequence. The first suggestion is a candidate. The notes show alternatives, including alternative sign sequences for a Chinese word.
+The translator is a reference tool for short Middle Egyptian expressions. It uses linear Unicode spellings. The script often permits different readings of one sequence. The first suggestion is a candidate. The notes show alternatives, including alternative sign sequences for a Chinese word.
 
 本工具以中古埃及语的短语和简单句为主。词典中的符号按线性顺序排列。同一组符号可能有不同的读法，首选结果需要结合原文核对。没有把握的专名会保留在 ⟦ ⟧ 中。
 
@@ -22,7 +22,7 @@ Sesh is a reference tool for short Middle Egyptian expressions. It uses linear U
 | 她有房子 | jw n=s pr | The preposition n carries the possessor. |
 | 他吃面包 | wnm=f t | A verb with a suffix subject precedes a noun object. |
 
-The equals sign joins a suffix to its host in transliteration. Some older entries use dots or hyphens. The default second person singular uses masculine =k. Feminine =ṯ is also recognized. The default first-person sign is 𓀀. Written variants include 𓁐 and 𓇋. Different sign choices reflect context. Sesh does not infer a person's gender.
+The equals sign joins a suffix to its host in transliteration. Some older entries use dots or hyphens. The default second person singular uses masculine =k. Feminine =ṯ is also recognized. The default first-person sign is 𓀀. Written variants include 𓁐 and 𓇋. Different sign choices reflect context. The translator does not infer a person's gender.
 
 ## How matches are chosen
 

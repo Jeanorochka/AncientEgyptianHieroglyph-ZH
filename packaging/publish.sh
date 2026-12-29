@@ -3,11 +3,11 @@ set -euo pipefail
 
 test -s RELEASE.md
 cd packages
-images=(Sesh-*-Linux-x86_64.AppImage)
-[[ ${#images[@]} == 1 && "${images[0]}" =~ ^Sesh-([0-9]+\.[0-9]+\.[0-9]+)-Linux-x86_64\.AppImage$ ]]
+images=(Translator-*-Linux-x86_64.AppImage)
+[[ ${#images[@]} == 1 && "${images[0]}" =~ ^Translator-([0-9]+\.[0-9]+\.[0-9]+)-Linux-x86_64\.AppImage$ ]]
 version="${BASH_REMATCH[1]}"
 tag="v$version"
-files=("Sesh-$version-Windows-x64.zip" "${images[0]}")
+files=("Translator-$version-Windows-x64.zip" "${images[0]}")
 for file in "${files[@]}"; do
   [[ -f "$file" && -s "$file" && ! -L "$file" ]]
 done
@@ -29,7 +29,7 @@ fi
 if info="$(gh release view "$tag" --json isDraft,targetCommitish 2>/dev/null)"; then
   jq -e --arg sha "$GITHUB_SHA" '.isDraft and .targetCommitish == $sha' <<< "$info"
 else
-  gh release create "$tag" --draft --target "$GITHUB_SHA" --title "Sesh $version" --notes-file ../RELEASE.md
+  gh release create "$tag" --draft --target "$GITHUB_SHA" --title "中古埃及语 ↔ 简体中文翻译器 v$version" --notes-file ../RELEASE.md
 fi
 gh release upload "$tag" "${files[@]}" SHA256SUMS --clobber
 gh release edit "$tag" --draft=false --latest

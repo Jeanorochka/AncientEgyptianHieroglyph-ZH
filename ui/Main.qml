@@ -12,7 +12,7 @@ ApplicationWindow {
     minimumWidth: 760
     minimumHeight: 540
     visible: true
-    title: lang("塞什  ·  古埃及语与简体中文", "Sesh  ·  Middle Egyptian and Simplified Chinese")
+    title: lang("中古埃及语 ↔ 简体中文翻译器", "Middle Egyptian ↔ Simplified Chinese Translator")
     color: "#141619"
     palette.highlight: "#574b35"
     palette.highlightedText: "#fff5db"
