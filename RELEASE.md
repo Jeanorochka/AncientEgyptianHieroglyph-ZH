@@ -1,10 +1,6 @@
-## Sesh 2.0.0 · English
+## English
 
-Sesh now runs as a native C++ and Qt Quick desktop app. The dictionary, fonts and translation rules work offline. Select **English** or **简体中文** in the top bar.
-
-- Try **我的名字** → **𓂋𓈖𓀀** (`rn=i`). See how possessives, demonstratives and selected short clauses are formed.
-- Search by Chinese, hieroglyphs, transliteration, Gardiner number or Unicode value. Traditional input is normalized to Simplified Chinese.
-- Review alternative meanings and unknown signs. Translation is intended for study, and some spellings are approximate.
+The top bar now starts with **Translate** and **Dictionary**. The eye symbol, app name and divider have been removed from the left side in both languages.
 
 | Download | Launch |
 | --- | --- |
@@ -13,13 +9,9 @@ Sesh now runs as a native C++ and Qt Quick desktop app. The dictionary, fonts an
 
 Check your download against **SHA256SUMS**. Windows may display security warnings.
 
-## Sesh 2.0.0 · 简体中文
+## 简体中文
 
-新版采用 C++ 和 Qt Quick 开发，内置词典、字体和翻译规则，可离线使用。在顶部可选择**简体中文**或 **English**。
-
-- 输入**我的名字**，查看 **𓂋𓈖𓀀**（`rn=i`）的构成。支持部分所属结构、指示词和简单句式。
-- 可按中文、象形文字、转写、加德纳编号或 Unicode 码位查词。输入繁体中文时自动转为简体。
-- 可查看其他释义和未识别的符号。译文供学习参考，部分拼写为近似形式。
+顶部栏左侧现在直接显示**翻译**和**词典**两个选项。中英文界面都已移除左上角的眼睛图标、应用名称和分隔线。
 
 | 下载 | 运行 |
 | --- | --- |

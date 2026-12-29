@@ -173,12 +173,6 @@ ApplicationWindow {
             anchors.leftMargin: win.gutter
             anchors.rightMargin: win.gutter
             spacing: 9
-            Caption { text: "𓂀"; color: win.gold; font.pixelSize: 34 }
-            Caption { text: "Sesh"; font.pixelSize: 24; font.weight: Font.DemiBold }
-            Rectangle {
-                implicitWidth: 1; implicitHeight: 24; color: win.line
-                Layout.leftMargin: win.gutter - 5; Layout.rightMargin: 13
-            }
             ActionButton {
                 text: win.lang("翻译", "Translate")
                 selected: !win.inDictionary
@@ -637,7 +631,7 @@ ApplicationWindow {
                 text: win.lang("学习参考，部分拼写为近似形式", "Study aid · Some spellings are approximate")
                 color: win.subtle; font.pixelSize: 12
             }
-            Caption { text: "  ·  v2.0.0"; color: win.subtle; font.pixelSize: 12 }
+            Caption { text: "  ·  v" + Qt.application.version; color: win.subtle; font.pixelSize: 12 }
         }
     }
     Timer { id: toastTimer; interval: 1500 }
