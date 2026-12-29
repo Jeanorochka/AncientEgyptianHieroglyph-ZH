@@ -11,7 +11,7 @@ permissions:
 
 concurrency:
   group: sesh-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   desktop:
@@ -27,8 +27,8 @@ jobs:
             host: windows
             arch: win64_msvc2022_64
             python: x64
-          - target: macOS-arm64
-            runner: macos-26
+          - target: macOS-universal
+            runner: macos-15
             host: mac
             arch: clang_64
             python: arm64
@@ -75,7 +75,7 @@ jobs:
               echo "$qt/bin" >> "$GITHUB_PATH"
               ;;
             macOS)
-              options=(-G 'Unix Makefiles' -DCMAKE_OSX_ARCHITECTURES=arm64 -DCMAKE_OSX_DEPLOYMENT_TARGET=13.0)
+              options=(-G 'Unix Makefiles' '-DCMAKE_OSX_ARCHITECTURES=arm64;x86_64' -DCMAKE_OSX_DEPLOYMENT_TARGET=13.0)
               ;;
           esac
           echo "SDK=$qt" >> "$GITHUB_ENV"

@@ -7,7 +7,7 @@ images=(Sesh-*-Linux-x86_64.AppImage)
 [[ ${#images[@]} == 1 && "${images[0]}" =~ ^Sesh-([0-9]+\.[0-9]+\.[0-9]+)-Linux-x86_64\.AppImage$ ]]
 version="${BASH_REMATCH[1]}"
 tag="v$version"
-files=("Sesh-$version-Windows-x64.zip" "Sesh-$version-macOS-arm64.dmg" "${images[0]}")
+files=("Sesh-$version-Windows-x64.zip" "Sesh-$version-macOS-universal.dmg" "${images[0]}")
 for file in "${files[@]}"; do
   [[ -f "$file" && -s "$file" && ! -L "$file" ]]
 done

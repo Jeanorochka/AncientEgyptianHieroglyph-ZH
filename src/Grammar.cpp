@@ -113,10 +113,10 @@ void Engine::addGrammar() {
         bool fem = feminine.contains(e.zh);
         if (!fem && !masculine.contains(e.zh))
             continue;
-        for (bool near : {true, false}) {
-            QString det = near ? "这" : "那";
-            QString suffix = QString(fem ? "𓏏" : "𓊪") + (near ? "𓈖" : "𓆑");
-            QString reading = QString(fem ? "t" : "p") + (near ? "n" : "f");
+        for (bool proximal : {true, false}) {
+            QString det = proximal ? "这" : "那";
+            QString suffix = QString(fem ? "𓏏" : "𓊪") + (proximal ? "𓈖" : "𓆑");
+            QString reading = QString(fem ? "t" : "p") + (proximal ? "n" : "f");
             QString classifier = "个";
             if (e.reading == "pr")
                 classifier = "座";
@@ -160,6 +160,22 @@ void Engine::addGrammar() {
                   {},
                   true},
                  vs);
+            // The possessive suffix belongs to the noun and comes before
+            // an attributive adjective. Reuse the gender of the same head.
+            for (const auto &p : people) {
+                QStringList variants, spellings;
+                for (const auto &v : vs)
+                    variants << p.zh + "的" + v;
+                for (const auto &suffix : p.variants)
+                    spellings << e.glyph + suffix + g;
+                form({p.zh + "的" + m.zh + e.zh,
+                      e.glyph + p.suffix + g,
+                      e.reading + "=" + p.ending + " " + r,
+                      "后缀代词紧跟名词，形容词放在后面。" + personNote(p),
+                      {},
+                      true},
+                     variants, spellings);
+            }
         }
     }
 }
@@ -186,13 +202,15 @@ std::optional<Phrase> Engine::clause(const QString &s, bool zh) const {
         return f.value();
     for (const auto &p : people) {
         auto possess = p.zh + "的名字";
+        const bool fullName = s.startsWith(possess + "是") || s.startsWith(possess + "叫");
         QString suffix = p.suffix;
         if (zh) {
-            if (s == possess + "是什么" || s == p.zh + "叫什么名字" || s == p.zh + "叫什么")
+            if (s == possess + "是什么" || s == possess + "叫什么" || s == p.zh + "叫什么名字" ||
+                s == p.zh + "叫什么")
                 return Phrase{p.zh + "叫什么名字", ptr + rn + suffix, "ptr rn=" + p.ending,
                               naming + personNote(p)};
-            if (s.startsWith(possess + "是") || s.startsWith(p.zh + "叫")) {
-                const auto name = s.mid(s.startsWith(possess + "是") ? possess.size() + 1 : p.zh.size() + 1);
+            if (fullName || s.startsWith(p.zh + "叫")) {
+                const auto name = s.mid(fullName ? possess.size() + 1 : p.zh.size() + 1);
                 for (int id : zhIndex.value(name)) {
                     const auto &e = entries.at(id);
                     if (e.category == "deity" || e.category == "proper")
@@ -289,7 +307,7 @@ std::optional<Phrase> Engine::clause(const QString &s, bool zh) const {
                 break;
             }
         }
-        if (who.isEmpty()) {
+        if (who.isEmpty() && !subject.isEmpty()) {
             auto n = noun(subject, zh);
             if (!n)
                 return {};
@@ -314,6 +332,9 @@ std::optional<Phrase> Engine::clause(const QString &s, bool zh) const {
             }
             if (auto n = noun(head, zh)) {
                 auto tail = place.tail;
+                if (subject.isEmpty())
+                    return Phrase{"在" + n->zh + tail, place.prep + n->glyph,
+                                  place.reading + " " + n->reading, "用介词表示方位，名词放在介词后。"};
                 return Phrase{who + "在" + n->zh + tail, start + place.prep + n->glyph,
                               read + " " + place.reading + " " + n->reading, location};
             }
@@ -322,7 +343,7 @@ std::optional<Phrase> Engine::clause(const QString &s, bool zh) const {
     };
     if (zh) {
         auto at = s.indexOf("在");
-        if (at > 0)
+        if (at >= 0)
             if (auto loc = spatial(s.left(at), s.mid(at + 1)))
                 return loc;
     } else if (s.startsWith(jw)) {
@@ -330,6 +351,10 @@ std::optional<Phrase> Engine::clause(const QString &s, bool zh) const {
             if (auto loc = spatial(s.mid(jw.size(), i - jw.size()), s.mid(i)))
                 return loc;
     }
+
+    if (!zh && !egIndex.contains(s))
+        if (auto loc = spatial({}, s))
+            return loc;
 
     // Only propose direct genitives for a whole two-noun unit. A known
     // spelling overrides that guess. Chinese explicitly marks it with 的.

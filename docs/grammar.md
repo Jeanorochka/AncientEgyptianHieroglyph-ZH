@@ -13,6 +13,9 @@ Sesh is a reference tool for short Middle Egyptian expressions. It uses linear U
 | 父亲的名字 | rn jt | In a direct genitive, the possessed noun precedes the possessor. The reverse reading is a hypothesis if two adjacent nouns can stand independently. |
 | 这个名字 | rn pn | A singular demonstrative follows a noun of known gender. |
 | 美丽的女儿 | sꜣt nfrt | The adjective follows the feminine singular noun and takes the feminine ending. |
+| 我的好朋友 | smr=i nfr | The possessive suffix is attached to the head before its adjective. |
+| 在房子里 | m pr | Both parts of the Chinese location marker are handled by a single preposition. |
+| 我的名字叫阿蒙 | jmn rn=i | A known proper name precedes the expression for my name. The name is preserved in brackets if its spelling is unknown. |
 | 我是你的父亲 | ink jt=k | The subject is an independent pronoun. The second-person suffix belongs to father. |
 | 你叫什么名字？ | ptr rn=k | The question word precedes the noun and suffix. |
 | 我在房子里 | jw=i m pr | A supporting particle carries the subject. The preposition introduces the location. |

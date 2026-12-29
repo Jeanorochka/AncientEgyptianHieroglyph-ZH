@@ -220,13 +220,16 @@ QVariantMap Engine::translate(QString text, QString mode) const {
         if (zh) {
             // Keep an unattested personal name together rather than translating
             // its characters as unrelated dictionary words.
-            static const QRegularExpression name("^(我|你|他|她)(的名字是|叫)(.+)$");
+            static const QRegularExpression name("^(我|你|他|她)(的名字是|的名字叫|叫)(.*)$");
             const auto m = name.match(s);
             if (m.hasMatch() && !m.captured(3).startsWith("什么")) {
                 const auto subject = m.captured(1) + "的名字";
                 auto p = zhForms.value(subject);
                 auto who = m.captured(3);
-                emitPart(who, "⟦" + who + "⟧", {}, "词典中没有这个专名的可靠写法。", {}, "unknown");
+                if (who.isEmpty())
+                    emitPart("…", "⟦…⟧", {}, "这里需要填写名字。", {}, "unknown");
+                else
+                    emitPart(who, "⟦" + who + "⟧", {}, "词典中没有这个专名的可靠写法。", {}, "unknown");
                 render(m.captured(1) + m.captured(2), p);
                 return;
             }
