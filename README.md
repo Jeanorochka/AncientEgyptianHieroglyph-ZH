@@ -52,4 +52,6 @@ cmake --build build --config Release --parallel
 ctest --test-dir build -C Release --output-on-failure
 ```
 
-CTest 会检查词典和语法规则，并在离屏模式下启动 QML 窗口。[GitHub Actions 工作流](.github/workflows/release.yml)分别构建并检查两个平台的安装包。`main` 分支上的新版本在两项构建均通过后发布。
+CTest 会检查词典和语法规则，并在离屏模式下启动 QML 窗口。[GitHub Actions 工作流](.github/workflows/release.yml)分别构建并检查两个平台的安装包。`main` 分支上的新版本在两项构建均通过后发布。Э
+Note: if you are using this for your project/web-resource, please credit my github ~
+thanks in advance
