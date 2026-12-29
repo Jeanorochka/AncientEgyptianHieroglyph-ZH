@@ -20,15 +20,23 @@ test -s "$resources/AppIcon.icns"
 /usr/libexec/PlistBuddy -c 'Set :CFBundleIconFile AppIcon.icns' "$plist" 2>/dev/null ||
   /usr/libexec/PlistBuddy -c 'Add :CFBundleIconFile string AppIcon.icns' "$plist"
 plutil -lint "$plist"
+# Only SQLite may be needed by Qt Quick. Exclude unused drivers whose
+# client libraries (ODBC, Mimer and PostgreSQL) are missing on clean Macs.
+mkdir -p build/unused-sql
+for driver in "$SDK"/plugins/sqldrivers/*.dylib; do
+  [[ ! -f "$driver" || "${driver##*/}" == libqsqlite.dylib ]] || mv "$driver" build/unused-sql/
+done
 "$SDK/bin/macdeployqt" "$app" "-qmldir=$PWD/ui" -codesign=-
 codesign --verify --deep --strict --verbose=2 "$app"
-lipo -verify_arch arm64 x86_64 "$app/Contents/MacOS/Sesh"
+lipo "$app/Contents/MacOS/Sesh" -archs
+lipo "$app/Contents/MacOS/Sesh" -verify_arch arm64 x86_64
 cp -R notices "$stage/"
 ln -s /Applications "$stage/Applications"
 image="dist/Sesh-$VERSION-macOS-universal.dmg"
 hdiutil create -volname Sesh -srcfolder "$stage" -format UDZO -ov "$image"
 hdiutil verify "$image"
 mount="$RUNNER_TEMP/sesh-mounted"
+mkdir -p "$mount"
 hdiutil attach -nobrowse -readonly -mountpoint "$mount" "$image"
 trap 'hdiutil detach "$mount"' EXIT
 # macdeployqt ships Cocoa, not the optional offscreen plugin.
