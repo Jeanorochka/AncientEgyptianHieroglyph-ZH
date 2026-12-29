@@ -13,10 +13,9 @@ Sesh 是一款离线词典，支持按语法规则双向翻译短语和简单句
 | 系统 | 格式 | 首次运行 |
 | --- | --- | --- |
 | Windows x64 | ZIP | 完整解压文件夹，运行其中的 `Sesh.exe`。 |
-| macOS 13 及以上 · Apple 芯片和 Intel 处理器 | DMG | 打开磁盘映像，将 Sesh 拖入“应用程序”文件夹。 |
 | Linux x86-64 | AppImage | 先执行 `chmod +x Sesh-*-Linux-x86_64.AppImage`，再执行 `./Sesh-*-Linux-x86_64.AppImage`。 |
 
-Windows 版本未签名。macOS 版本仅使用临时签名，未经 Apple 公证。系统可能会显示安全提示。可将下载文件的 SHA-256 摘要与同一版本的 `SHA256SUMS` 核对。Linux 版本面向 Ubuntu 24.04 及兼容系统。若系统没有 FUSE，可在启动命令后加上 `--appimage-extract-and-run`。
+Windows 版本未签名。系统可能会显示安全提示。可将下载文件的 SHA-256 摘要与同一版本的 `SHA256SUMS` 核对。Linux 版本面向 Ubuntu 24.04 及兼容系统。若系统没有 FUSE，可在启动命令后加上 `--appimage-extract-and-run`。
 
 ## 试译一个短语
 
@@ -53,4 +52,4 @@ cmake --build build --config Release --parallel
 ctest --test-dir build -C Release --output-on-failure
 ```
 
-CTest 会检查词典和语法规则，并在离屏模式下启动 QML 窗口。[GitHub Actions 工作流](.github/workflows/release.yml)分别构建并检查三个平台的安装包。`main` 分支上的新版本在三项构建均通过后发布。
+CTest 会检查词典和语法规则，并在离屏模式下启动 QML 窗口。[GitHub Actions 工作流](.github/workflows/release.yml)分别构建并检查两个平台的安装包。`main` 分支上的新版本在两项构建均通过后发布。

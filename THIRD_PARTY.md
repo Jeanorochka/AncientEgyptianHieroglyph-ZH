@@ -1,6 +1,6 @@
 # Third-party components
 
-Sesh links dynamically to Qt Core, Gui, Qml, Quick and Quick Controls 2, including their runtime plugins. The release workflow uses the Qt 6.8.3 open-source build from The Qt Company and contributors. See the [Qt source archives](https://download.qt.io/archive/qt/6.8/6.8.3/single/) and [Qt license information](https://www.qt.io/licensing/open-source-lgpl-obligations). Binary packages include the GNU LGPL v3 and GPL v3 texts. The Qt libraries can be replaced with compatible builds. To change the Linux bundle, extract the AppImage with `--appimage-extract` and use the extracted AppRun. On macOS, sign the modified local app again.
+Sesh links dynamically to Qt Core, Gui, Qml, Quick and Quick Controls 2, including their runtime plugins. The release workflow uses the Qt 6.8.3 open-source build from The Qt Company and contributors. See the [Qt source archives](https://download.qt.io/archive/qt/6.8/6.8.3/single/) and [Qt license information](https://www.qt.io/licensing/open-source-lgpl-obligations). Binary packages include the GNU LGPL v3 and GPL v3 texts. The Qt libraries can be replaced with compatible builds. To change the Linux bundle, extract the AppImage with `--appimage-extract` and use the extracted AppRun.
 
 ## Fonts
 

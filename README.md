@@ -13,10 +13,9 @@ Choose the package for your computer from the [latest release](https://github.co
 | Platform | Package | First launch |
 | --- | --- | --- |
 | Windows x64 | ZIP | Extract the entire folder and run `Sesh.exe` inside it. |
-| macOS 13+ · Apple silicon and Intel | DMG | Open the image and drag Sesh into Applications. |
 | Linux x86-64 | AppImage | Run `chmod +x Sesh-*-Linux-x86_64.AppImage`, then `./Sesh-*-Linux-x86_64.AppImage`. |
 
-Windows builds are unsigned. The macOS app has an ad hoc signature and is not notarized. Your OS may display a warning. Compare the package's SHA-256 digest with `SHA256SUMS` from the same release. Linux builds target Ubuntu 24.04 and compatible systems. If FUSE is unavailable, append `--appimage-extract-and-run` to the launch command.
+Windows builds are unsigned. Windows may display a warning when you open the app. Compare the package's SHA-256 digest with `SHA256SUMS` from the same release. Linux builds target Ubuntu 24.04 and compatible systems. If FUSE is unavailable, append `--appimage-extract-and-run` to the launch command.
 
 ## Try a phrase
 
@@ -53,4 +52,4 @@ cmake --build build --config Release --parallel
 ctest --test-dir build -C Release --output-on-failure
 ```
 
-CTest runs the dictionary and grammar tests and launches the QML window offscreen. The [GitHub Actions workflow](.github/workflows/release.yml) builds and checks the native packages on each platform. For a new version on `main`, publication waits for all three builds.
+CTest runs the dictionary and grammar tests and launches the QML window offscreen. The [GitHub Actions workflow](.github/workflows/release.yml) builds and checks the native packages on each platform. For a new version on `main`, publication waits for both builds.

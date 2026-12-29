@@ -20,12 +20,7 @@ function(add_dictionary target)
         assets/TSCharacters.txt assets/TSPhrases.txt)
 endfunction()
 
-qt_add_executable(Sesh WIN32 MACOSX_BUNDLE src/main.cpp)
-set_target_properties(Sesh PROPERTIES
-    MACOSX_BUNDLE_GUI_IDENTIFIER "com.jeanorochka.sesh"
-    MACOSX_BUNDLE_BUNDLE_VERSION ${PROJECT_VERSION}
-    MACOSX_BUNDLE_SHORT_VERSION_STRING ${PROJECT_VERSION}
-)
+qt_add_executable(Sesh WIN32 src/main.cpp)
 if(WIN32)
     target_include_directories(Sesh PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/assets")
     target_sources(Sesh PRIVATE assets/sesh.rc)
