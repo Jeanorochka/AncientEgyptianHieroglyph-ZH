@@ -1,0 +1,10 @@
+* text=auto
+*.h text linguist-language=C++
+*.cpp text
+*.qml text
+*.sh text eol=lf
+*.tsv text eol=lf
+*.png binary
+*.ico binary
+*.ttf binary
+*.otf binary

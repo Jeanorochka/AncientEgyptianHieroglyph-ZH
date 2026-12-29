@@ -49,6 +49,8 @@ int main(int argc, char **argv) {
     eq("𓂋𓐰𓈖𓁐", "我的名字");
     eq("𓂋𓈖𓇋", "我的名字");
     eq("你們的名字", "𓂋𓈖𓍿𓈖𓏥");
+    eq("你們的名稱", "𓂋𓈖𓍿𓈖𓏥");
+    eq("我的父親的名字", "𓂋𓈖𓇋𓏏𓀀");
     eq("我的姓名", "𓂋𓈖𓀀");
     eq("我妈妈", "𓅐𓏏𓀀");
     eq("我的名字是安娜", "⟦安娜⟧𓂋𓈖𓀀");
@@ -75,6 +77,8 @@ int main(int argc, char **argv) {
         expect(!entry.glyph.isEmpty() && !entry.zh.isEmpty(), entry.zh);
         expect(e.simplified(entry.zh) == entry.zh, entry.zh);
         expect(e.simplified(entry.note) == entry.note, entry.note);
+        for (const auto &alias : entry.aliases)
+            expect(e.simplified(alias) == alias, entry.zh + " / " + alias);
     }
     expect(signs.size() == 1072, "sign coverage");
     expect(tr(QString("🧭").repeated(2048))["unknown"].toInt() == 2048, "scalar boundaries");
